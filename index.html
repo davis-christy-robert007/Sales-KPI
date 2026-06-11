@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise Sales KPI Dashboard</title>
+    
+    <!-- Google Fonts: Outfit (for headings) & Inter (for UI text) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons (CDN) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Chart.js (CDN) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-container">
+                    <div class="logo-icon">
+                        <i data-lucide="trending-up" class="glow-icon"></i>
+                    </div>
+                    <div>
+                        <h1 class="logo-title">Antigravity</h1>
+                        <span class="logo-subtitle">Sales Intelligence</span>
+                    </div>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="/docs" target="_blank" class="nav-item">
+                    <i data-lucide="code-2"></i>
+                    <span>Swagger API Docs</span>
+                </a>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="system-status">
+                    <span class="status-dot online"></span>
+                    <span>API Server Connected</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="main-header">
+                <div class="header-title-area">
+                    <h2>Sales Performance Dashboard</h2>
+                    <p class="text-secondary">Analyze revenues, targets, trends, and sales representative metrics.</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-primary" id="btn-add-sale">
+                        <i data-lucide="plus"></i>
+                        <span>New Sale Transaction</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Filters Section -->
+            <section class="filters-card">
+                <div class="filters-header">
+                    <div class="filters-title">
+                        <i data-lucide="filter" class="icon-small"></i>
+                        <span>Interactive Filters</span>
+                    </div>
+                    <button class="btn btn-text btn-small" id="btn-clear-filters">
+                        <i data-lucide="rotate-ccw" class="icon-small"></i>
+                        <span>Reset Filters</span>
+                    </button>
+                </div>
+                
+                <div class="filters-grid">
+                    <!-- Date Range -->
+                    <div class="filter-group">
+                        <label for="filter-start-date">Start Date</label>
+                        <input type="date" id="filter-start-date" class="form-input">
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label for="filter-end-date">End Date</label>
+                        <input type="date" id="filter-end-date" class="form-input">
+                    </div>
+
+                    <!-- Region -->
+                    <div class="filter-group">
+                        <label for="filter-region">Region</label>
+                        <select id="filter-region" class="form-input">
+                            <option value="">All Regions</option>
+                            <option value="North">North</option>
+                            <option value="South">South</option>
+                            <option value="East">East</option>
+                            <option value="West">West</option>
+                        </select>
+                    </div>
+
+                    <!-- Category -->
+                    <div class="filter-group">
+                        <label for="filter-category">Product Category</label>
+                        <select id="filter-category" class="form-input">
+                            <option value="">All Categories</option>
+                            <option value="Software">Software</option>
+                            <option value="Hardware">Hardware</option>
+                            <option value="Consulting">Consulting</option>
+                            <option value="Support">Support</option>
+                        </select>
+                    </div>
+
+                    <!-- Sales Representative -->
+                    <div class="filter-group">
+                        <label for="filter-rep">Sales Representative</label>
+                        <select id="filter-rep" class="form-input">
+                            <option value="">All Representatives</option>
+                            <!-- Populated dynamically -->
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <!-- KPI Cards Grid -->
+            <section class="kpi-grid">
+                <!-- KPI 1: Revenue -->
+                <div class="kpi-card" id="kpi-revenue">
+                    <div class="kpi-header">
+                        <span class="kpi-label">Total Revenue</span>
+                        <div class="kpi-icon-container bg-glow-cyan">
+                            <i data-lucide="dollar-sign" class="text-cyan"></i>
+                        </div>
+                    </div>
+                    <div class="kpi-value text-cyan" id="val-revenue">$0.00</div>
+                    <div class="kpi-footer">
+                        <span class="kpi-trend trend-neutral" id="trend-revenue">
+                            <i data-lucide="minus"></i> 0%
+                        </span>
+                        <span class="text-secondary font-xs">vs. previous period</span>
+                    </div>
+                </div>
+
+                <!-- KPI 2: Sales Volume -->
+                <div class="kpi-card" id="kpi-volume">
+                    <div class="kpi-header">
+                        <span class="kpi-label">Sales Volume</span>
+                        <div class="kpi-icon-container bg-glow-purple">
+                            <i data-lucide="shopping-bag" class="text-purple"></i>
+                        </div>
+                    </div>
+                    <div class="kpi-value text-purple" id="val-volume">0</div>
+                    <div class="kpi-footer">
+                        <span class="kpi-trend trend-neutral" id="trend-volume">
+                            <i data-lucide="minus"></i> 0%
+                        </span>
+                        <span class="text-secondary font-xs">vs. previous period</span>
+                    </div>
+                </div>
+
+                <!-- KPI 3: Avg Order Value -->
+                <div class="kpi-card" id="kpi-aov">
+                    <div class="kpi-header">
+                        <span class="kpi-label">Avg Order Value</span>
+                        <div class="kpi-icon-container bg-glow-pink">
+                            <i data-lucide="credit-card" class="text-pink"></i>
+                        </div>
+                    </div>
+                    <div class="kpi-value text-pink" id="val-aov">$0.00</div>
+                    <div class="kpi-footer">
+                        <span class="kpi-trend trend-neutral" id="trend-aov">
+                            <i data-lucide="minus"></i> 0%
+                        </span>
+                        <span class="text-secondary font-xs">vs. previous period</span>
+                    </div>
+                </div>
+
+                <!-- KPI 4: Target Achievement -->
+                <div class="kpi-card" id="kpi-achievement">
+                    <div class="kpi-header">
+                        <span class="kpi-label">Target Achievement</span>
+                        <div class="kpi-icon-container bg-glow-emerald">
+                            <i data-lucide="award" class="text-emerald"></i>
+                        </div>
+                    </div>
+                    <div class="kpi-value text-emerald" id="val-achievement">0.0%</div>
+                    <div class="kpi-progress-container">
+                        <div class="kpi-progress-bar bg-emerald" id="progress-achievement" style="width: 0%"></div>
+                    </div>
+                    <div class="kpi-footer">
+                        <span class="kpi-trend trend-neutral" id="trend-achievement">
+                            <i data-lucide="minus"></i> 0%
+                        </span>
+                        <span class="text-secondary font-xs">vs. previous period</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Charts Section -->
+            <section class="charts-grid">
+                <!-- Main Trend Line Chart -->
+                <div class="chart-card col-span-2">
+                    <div class="chart-header">
+                        <h3>Sales Revenue Trend</h3>
+                        <p class="text-secondary">Chronological revenue and order volume curves.</p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="chart-revenue-trend"></canvas>
+                    </div>
+                </div>
+
+                <!-- Category Breakdown Doughnut -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3>Sales by Category</h3>
+                        <p class="text-secondary">Distribution of revenue across categories.</p>
+                    </div>
+                    <div class="chart-container doughnut-wrap">
+                        <canvas id="chart-category-share"></canvas>
+                    </div>
+                </div>
+
+                <!-- Regional Breakdown Bar -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3>Regional Revenue</h3>
+                        <p class="text-secondary">Revenue generated by region.</p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="chart-region-share"></canvas>
+                    </div>
+                </div>
+
+                <!-- Sales Rep Performance List -->
+                <div class="chart-card col-span-2">
+                    <div class="chart-header">
+                        <h3>Sales Representative Leaderboard</h3>
+                        <p class="text-secondary">Individual performance, target metrics, and achievement status.</p>
+                    </div>
+                    <div class="rep-leaderboard-container" id="rep-leaderboard-list">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Transaction Table Section -->
+            <section class="table-card">
+                <div class="table-header-area">
+                    <div>
+                        <h3>Sales Transaction Logs</h3>
+                        <p class="text-secondary" id="table-summary">Showing 0 of 0 sales records</p>
+                    </div>
+                    
+                    <div class="table-controls">
+                        <!-- Search Bar -->
+                        <div class="search-box">
+                            <i data-lucide="search" class="icon-small text-secondary"></i>
+                            <input type="text" id="table-search" placeholder="Search product, representative..." class="form-input">
+                        </div>
+                        
+                        <!-- Status Filter -->
+                        <select id="table-status-filter" class="form-input width-auto">
+                            <option value="">All Statuses</option>
+                            <option value="completed">Completed</option>
+                            <option value="pending">Pending</option>
+                            <option value="cancelled">Cancelled</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Data Table -->
+                <div class="table-responsive">
+                    <table class="data-table" id="sales-table">
+                        <thead>
+                            <tr>
+                                <th class="sortable" data-sort="date">Date <i data-lucide="chevron-down" class="sort-icon"></i></th>
+                                <th class="sortable" data-sort="rep_name">Representative <i data-lucide="chevrons-up-down" class="sort-icon"></i></th>
+                                <th>Region</th>
+                                <th class="sortable" data-sort="product_name">Product <i data-lucide="chevrons-up-down" class="sort-icon"></i></th>
+                                <th>Category</th>
+                                <th>Qty</th>
+                                <th>Unit Price</th>
+                                <th class="sortable" data-sort="total_amount">Total Amount <i data-lucide="chevrons-up-down" class="sort-icon"></i></th>
+                                <th>Status</th>
+                                <th class="actions-col">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sales-table-body">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Table Pagination -->
+                <div class="table-pagination">
+                    <button class="btn btn-secondary btn-small" id="btn-prev-page">
+                        <i data-lucide="chevron-left"></i> Previous
+                    </button>
+                    <span class="pagination-info" id="pagination-info">Page 1 of 1</span>
+                    <button class="btn btn-secondary btn-small" id="btn-next-page">
+                        Next <i data-lucide="chevron-right"></i>
+                    </button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal: Add / Edit Sale -->
+    <div class="modal-backdrop" id="modal-sale">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="modal-title">Record New Sale</h3>
+                <button class="modal-close" id="btn-close-modal"><i data-lucide="x"></i></button>
+            </div>
+            <form id="form-sale" class="modal-body">
+                <input type="hidden" id="form-sale-id">
+                
+                <div class="form-row">
+                    <div class="form-group col-6">
+                        <label for="form-rep">Sales Representative <span class="required">*</span></label>
+                        <select id="form-rep-select" class="form-input" required>
+                            <!-- Dynamically loaded -->
+                        </select>
+                    </div>
+                    <div class="form-group col-6">
+                        <label for="form-date">Transaction Date <span class="required">*</span></label>
+                        <input type="date" id="form-date" class="form-input" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="form-product-select">Product & Default Pricing <span class="required">*</span></label>
+                    <select id="form-product-select" class="form-input" required>
+                        <!-- Dynamically loaded -->
+                    </select>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group col-6">
+                        <label for="form-qty">Quantity <span class="required">*</span></label>
+                        <input type="number" id="form-qty" class="form-input" min="1" required placeholder="e.g. 1">
+                    </div>
+                    <div class="form-group col-6">
+                        <label for="form-price">Negotiated Unit Price ($) <span class="required">*</span></label>
+                        <input type="number" id="form-price" class="form-input" min="0" step="0.01" required placeholder="e.g. 150.00">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group col-6">
+                        <label for="form-status">Transaction Status <span class="required">*</span></label>
+                        <select id="form-status" class="form-input" required>
+                            <option value="completed">Completed</option>
+                            <option value="pending">Pending</option>
+                            <option value="cancelled">Cancelled</option>
+                        </select>
+                    </div>
+                    <div class="form-group col-6">
+                        <label>Total Estimate</label>
+                        <div class="estimated-total" id="form-total-estimate">$0.00</div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="btn-cancel-sale">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="btn-save-sale">Save Transaction</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Delete Confirmation -->
+    <div class="modal-backdrop" id="modal-delete">
+        <div class="modal-card modal-card-sm">
+            <div class="modal-header">
+                <h3>Confirm Deletion</h3>
+                <button class="modal-close" id="btn-close-delete"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to permanently delete this sales transaction? This action cannot be undone and will impact target calculations immediately.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="btn-cancel-delete">Cancel</button>
+                <button type="button" class="btn btn-danger" id="btn-confirm-delete">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Custom Client Script -->
+    <script src="js/app.js"></script>
+</body>
+</html>
